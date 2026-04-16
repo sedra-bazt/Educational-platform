@@ -17,46 +17,52 @@ class ReviewController extends Controller
     /**
      * إضافة أو تحديث تقييم لكورس معين
      */
-    public function store(Request $request, $courseId)
-    {
-        // 1. التحقق من المدخلات
-        $request->validate([
-            'rating' => 'required|integer|min:1|max:5',
-            'comment' => 'nullable|string|max:1000',
-        ]);
+   public function store(Request $request)
+{
+    // 1. التحقق من صحة البيانات المرسلة
+    $validated = $request->validate([
+        'course_id' => 'required|exists:courses,id',
+        'rating' => 'required|integer|min:1|max:5',
+        'comment' => 'nullable|string',
+    ]);
 
-        $course = Course::findOrFail($courseId);
-        $studentId = Auth::id();
+    $studentId = Auth::id();
 
-        // 2. التحقق من أن المستخدم "طالب" وليس "المدرس" صاحب الكورس
-        if ($course->instructor_id === $studentId) {
-            return response()->json(['message' => 'لا يمكنك تقييم الكورس الخاص بك!'], 403);
-        }
+    // 2. التأكد من أن الطالب مسجل في هذا الكورس
+    $isEnrolled = \App\Models\Enrollment::where('student_id', $studentId)
+        ->where('course_id', $validated['course_id'])
+        ->exists();
 
-        // 3. التحقق من أن الطالب "مسجل" في الكورس (Enrollment Check)
-        $isEnrolled = $course->enrollments()->where('student_id', $studentId)->exists();
-
-        if (!$isEnrolled) {
-            return response()->json(['message' => 'يجب أن تكون مشتركاً في الكورس لتتمكن من تقييمه'], 403);
-        }
-
-        // 4. استخدام updateOrCreate للسماح للطالب بتعديل تقييمه القديم بدلاً من تكراره
-        $review = Review::updateOrCreate(
-            [
-                'course_id' => $courseId,
-                'student_id' => $studentId,
-            ],
-            [
-                'rating' => $request->rating,
-                'comment' => $request->comment,
-            ]
-        );
-
+    if (!$isEnrolled) {
         return response()->json([
-            'message' => 'تم حفظ التقييم بنجاح',
-            'review' => $review
-        ], 201);
+            'message' => 'عذراً، يمكنك فقط تقييم الكورسات التي أنت مسجل فيها.'
+        ], 403);
     }
+
+    // 3. منع الطالب من تقييم الكورس أكثر من مرة (اختياري ولكن محبذ)
+    $alreadyReviewed = \App\Models\Review::where('user_id', $studentId)
+        ->where('course_id', $validated['course_id'])
+        ->exists();
+
+    if ($alreadyReviewed) {
+        return response()->json([
+            'message' => 'لقد قمت مسبقاً بتقييم هذا الكورس.'
+        ], 400);
+    }
+
+    // 4. حفظ التقييم
+    $review = \App\Models\Review::create([
+        'user_id' => $studentId,
+        'course_id' => $validated['course_id'],
+        'rating' => $validated['rating'],
+        'comment' => $validated['comment'],
+    ]);
+
+    return response()->json([
+        'message' => 'تم إضافة تقييمك بنجاح!',
+        'review' => $review
+    ], 201);
+}
 
     /**
      * حذف تقييم

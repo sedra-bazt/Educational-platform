@@ -15,6 +15,9 @@ use App\Http\Controllers\QuestionController;
 use App\Http\Controllers\StudentAnswerController;
 use App\Http\Controllers\QuizResultController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\ReviewController;
+use App\Http\Controllers\UserController;
+
 
 
 use App\Http\Controllers\AuthController;
@@ -30,7 +33,12 @@ use App\Http\Controllers\AuthController;
 | be assigned to the "api" middleware group. Make something great!
 |
 */
-
+Route::get('/courses', [CourseController::class, 'index']);
+Route::get('/module', [ModuleController::class, 'index']);
+Route::get('/course/{id}/modules', [ModuleController::class, 'getModulesByCourse']);
+Route::get('/modules/{moduleId}/lessons', [LessonController::class, 'index']);
+Route::get('/lessons', [LessonController::class, 'index']);
+Route::get('/courses/{id}', [CourseController::class, 'show']);
 Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
     return $request->user();
 });
@@ -61,6 +69,7 @@ Route::post('/register', [AuthController::class, 'register']);
 
 
 Route::group(['middleware' => ['jwt.auth']], function () {
+    Route::get('/profile', [UserController::class, 'profile']);
     Route::get('/enrollments', [EnrollmentController::class, 'index']);
     Route::post('/enrollments', [EnrollmentController::class, 'enroll']);
     Route::delete('/enrollments/{id}', [EnrollmentController::class, 'cancel']);
@@ -99,6 +108,7 @@ Route::get('/getQuestionbyQuiz/{id}', [QuestionController::class, 'getQuestionby
 Route::get('/showquestion/{id}', [QuestionController::class, 'showquestion']);
 Route::get('/question/{id}', [QuestionController::class, 'show']);
 Route::get('/getQuestionStudents/{quiz_id}', [QuestionController::class, 'getQuestionStudents']);
+Route::post('/reviews', [ReviewController::class, 'store']);
 
 
 Route::post('/submit-answers', [StudentAnswerController::class,'submitAnswers']);
@@ -110,12 +120,14 @@ Route::get('/student-result/{quiz_id}', [QuizResultController::class,'getStudent
 
 });
 
+// role===students
+Route::post('/reviews', [ReviewController::class, 'store'])->middleware(['jwt.auth', 'role:student']);
 // role===instructor
 Route::middleware(['jwt.auth', 'role:instructor'])->group(function () {
-
+    Route::get('/my-courses', [CourseController::class, 'getInstructorCourses']);
     Route::post('/courses', [CourseController::class, 'store'])->middleware('role:instructor');
-Route::put('/courses/{id}', [CourseController::class, 'update'])->middleware('role:instructor');
-Route::delete('/courses/{id}', [CourseController::class, 'destroy'])->middleware('role:instructor');
+    Route::put('/courses/{id}', [CourseController::class, 'update'])->middleware('role:instructor');
+    Route::delete('/courses/{id}', [CourseController::class, 'destroy'])->middleware('role:instructor');
 
     Route::post('/module', [ModuleController::class, 'store']);
     Route::delete('/module/{id}', [ModuleController::class, 'destroy']);
@@ -144,12 +156,7 @@ Route::delete('/courses/{id}', [CourseController::class, 'destroy'])->middleware
     Route::get('/quiz-results/{quiz_id}', [QuizResultController::class,'getQuizResults']);
 
 });
-Route::get('/courses', [CourseController::class, 'index']);
-Route::get('/module', [ModuleController::class, 'index']);
-Route::get('/course/{id}/modules', [ModuleController::class, 'getModulesByCourse']);
-Route::get('/modules/{moduleId}/lessons', [LessonController::class, 'index']);
-Route::get('/lessons', [LessonController::class, 'index']);
-Route::get('/courses/{id}', [CourseController::class, 'show']);
+
 
 
 

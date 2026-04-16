@@ -1,0 +1,45 @@
+.course-list {
+    padding: 50px;
+    background: url(bg.jpg) no-repeat;
+    background-size: cover;
+    min-height: 100vh;
+        animation: animateBg 5s linear infinite;
+
+
+}
+@keyframes animateBg {
+    100%{
+        filter: hue-rotate(360deg);
+    }
+}
+.courses-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 20px;
+}
+
+.course-card {
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 20px;
+    padding: 20px;
+    color: #000;
+    transition: 0.3s;
+    cursor: pointer;
+}
+
+.course-card:hover {
+    background: rgba(255, 255, 255, 0.2);
+    transform: translateY(-10px);
+}
+
+.enroll-btn {
+    margin-top: 15px;
+    padding: 10px 20px;
+    border-radius: 20px;
+    border: none;
+    cursor: pointer;
+    background: #000;
+    color: #000;
+}
