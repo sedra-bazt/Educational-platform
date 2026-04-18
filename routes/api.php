@@ -74,8 +74,7 @@ Route::group(['middleware' => ['jwt.auth']], function () {
     Route::post('/enrollments', [EnrollmentController::class, 'enroll']);
     Route::delete('/enrollments/{id}', [EnrollmentController::class, 'cancel']);
     Route::get('/courses/{courseId}/enrollments', [EnrollmentController::class, 'courseEnrollments']);
-    Route::get('/courses/{courseId}/enrollments', [EnrollmentController::class, 'courseEnrollments'])
-    ->middleware('role:instructor');
+
     // courses........
  Route::post('/module', [ModuleController::class, 'store'])->middleware('role:instructor');
 Route::put('/module/{id}', [ModuleController::class, 'update'])->middleware('role:instructor');
@@ -114,8 +113,9 @@ Route::post('/reviews', [ReviewController::class, 'store']);
 Route::post('/submit-answers', [StudentAnswerController::class,'submitAnswers']);
 Route::get('/student-answers/{quiz_id}/{student_id}', [StudentAnswerController::class,'getStudentAnswers']);
 Route::get('/student-result/{quiz_id}', [QuizResultController::class,'getStudentResult']);
+Route::post('/calculate-result/{quiz_id}', [QuizResultController::class,'calculateResult']);
 
-Route::get('/student-result/{quiz_id}', [QuizResultController::class,'getStudentResult']);
+
 
 
 });
@@ -152,7 +152,6 @@ Route::middleware(['jwt.auth', 'role:instructor'])->group(function () {
     Route::put('/question/{id}', [QuestionController::class, 'update']);
     Route::delete('/question/{id}', [QuestionController::class, 'destroy']);
 
-    Route::post('/calculate-result/{quiz_id}', [QuizResultController::class,'calculateResult']);
     Route::get('/quiz-results/{quiz_id}', [QuizResultController::class,'getQuizResults']);
 
 });

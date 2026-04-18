@@ -18,7 +18,6 @@ class CourseController extends Controller
 {
     $user = auth()->user();
 
-    // هنا نستخدم اسم الموديل مباشرة، بدون الدالة التي تسبب الخطأ
     $courses = Course::where('instructor_id', $user->id)
                      ->orderBy('created_at', 'desc')
                      ->get();
@@ -30,28 +29,26 @@ class CourseController extends Controller
         return response()->json(Course::with(['category', 'instructor'])->get());
     }
 
-// أضيفي هذا السطر في أعلى الملف إذا لم يكن موجوداً
 
 public function store(Request $request)
 {
     // 1. التحقق من البيانات
     $request->validate([
         'title'       => 'required|string|max:255',
-        'descreption' => 'required', // تأكدي من مطابقتها لما ترسله React
+        'descreption' => 'required',
         'level'       => 'required|in:Beginner,Intermediate,Advanced',
         'price'       => 'required|numeric',
         // 'category_id' => 'required|exists:categories,id', // يفضل تفعيله لاحقاً
     ]);
 
     try {
-        // 2. التخزين
         $course = Course::create([
             'title'         => $request->title,
-            'descreption'   => $request->descreption, // تم تصحيح الإملاء هنا
+            'descreption'   => $request->descreption,
             'level'         => $request->level,
             'price'         => $request->price,
             'instructor_id' => auth()->id(),
-            'category_id'   => $request->category_id ?? 1, // قيمة افتراضية لتجنب خطأ قاعدة البيانات
+            'category_id'   => $request->category_id ?? 1,
             'status'        => 'under review'
         ]);
 
@@ -73,10 +70,9 @@ public function store(Request $request)
 
    public function update(CourseRequest $request, $id)
     {
-        // البحث عن الكورس والتأكد من ملكيته في خطوة واحدة
         $course = Course::where('id', $id)
                         ->where('instructor_id', auth()->id())
-                        ->firstOrFail(); // سيقوم برمي خطأ 404 تلقائياً إذا لم يجده
+                        ->firstOrFail();
 
         $course->update($request->validated());
         return response()->json($course);

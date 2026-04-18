@@ -7,7 +7,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
-class AssignmentGraded extends Notification
+class AssignmentGraded extends Notification implements ShouldQueue
 {
     use Queueable;
     protected $assignment;
@@ -29,7 +29,7 @@ class AssignmentGraded extends Notification
      */
     public function via(object $notifiable): array
     {
-        return ['database'];
+        return ['database','mail'];
     }
 
     /**
@@ -38,9 +38,11 @@ class AssignmentGraded extends Notification
     public function toMail(object $notifiable): MailMessage
     {
         return (new MailMessage)
-                    ->line('The introduction to the notification.')
-                    ->action('Notification Action', url('/'))
-                    ->line('Thank you for using our application!');
+        ->subject('Assignment Graded')
+        ->line("Your assignment '{$this->assignment->title}' has been graded.")
+        ->line("Grade: {$this->grade}")
+        ->line("Feedback: {$this->feedback}")
+        ->action('View Assignment', url('/assignments/' . $this->assignment->id));
     }
 
     /**

@@ -64,7 +64,6 @@ class SubmissionController extends Controller
 
         $submission->update($data);
 
-        // إرسال إشعار للطالب إذا تم إضافة درجة أو تعليق
         if (isset($data['grade']) || isset($data['feedback'])) {
 
             $assignment = Assignment::find($submission->assignment_id);

@@ -11,18 +11,17 @@ use Tymon\JWTAuth\Facades\JWTAuth;
 
 class AuthController extends Controller
 {
-    // تسجيل مستخدم جديد
     public function register(Request $request)
     {
         $validated = $request->validate([
             'name'     => 'required|string|max:255',
             'email'    => 'required|email|unique:users,email',
             'password' => 'required|string|min:6',
-            'role'     => 'required|in:student,instructor', // يختار الطالب أو الاستاذ
+            'role'     => 'required|in:student,instructor',
         ]);
 
         $validated['password'] = Hash::make($validated['password']);
-        $validated['status'] = 'active'; // الحالة الافتراضية
+        $validated['status'] = 'active'; 
 
         $user = User::create($validated);
 

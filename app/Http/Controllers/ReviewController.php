@@ -11,15 +11,11 @@ class ReviewController extends Controller
 {
     public function __construct()
     {
-        $this->middleware('jwt.auth'); // التأكد من أن المستخدم سجل دخوله
+        $this->middleware('jwt.auth');
     }
 
-    /**
-     * إضافة أو تحديث تقييم لكورس معين
-     */
    public function store(Request $request)
 {
-    // 1. التحقق من صحة البيانات المرسلة
     $validated = $request->validate([
         'course_id' => 'required|exists:courses,id',
         'rating' => 'required|integer|min:1|max:5',
@@ -28,7 +24,6 @@ class ReviewController extends Controller
 
     $studentId = Auth::id();
 
-    // 2. التأكد من أن الطالب مسجل في هذا الكورس
     $isEnrolled = \App\Models\Enrollment::where('student_id', $studentId)
         ->where('course_id', $validated['course_id'])
         ->exists();
@@ -39,7 +34,6 @@ class ReviewController extends Controller
         ], 403);
     }
 
-    // 3. منع الطالب من تقييم الكورس أكثر من مرة (اختياري ولكن محبذ)
     $alreadyReviewed = \App\Models\Review::where('user_id', $studentId)
         ->where('course_id', $validated['course_id'])
         ->exists();
@@ -50,7 +44,6 @@ class ReviewController extends Controller
         ], 400);
     }
 
-    // 4. حفظ التقييم
     $review = \App\Models\Review::create([
         'user_id' => $studentId,
         'course_id' => $validated['course_id'],
@@ -64,9 +57,7 @@ class ReviewController extends Controller
     ], 201);
 }
 
-    /**
-     * حذف تقييم
-     */
+   
     public function destroy($courseId)
     {
         $review = Review::where('course_id', $courseId)
